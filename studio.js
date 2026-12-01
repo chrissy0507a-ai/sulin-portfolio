@@ -7,8 +7,10 @@
   const setTheme = theme => {
     root.dataset.theme = theme;
     themeButton?.setAttribute('aria-pressed', String(theme === 'night'));
-    themeButton?.setAttribute('aria-label', theme === 'night' ? '切换为白天工作室' : '切换为夜间工作室');
-    if (themeButton) themeButton.innerHTML = `<span aria-hidden="true">${theme === 'night' ? '☾' : '☀'}</span>`;
+    const nextMode = theme === 'night' ? '切换为白天工作室' : '切换为夜间工作室';
+    themeButton?.setAttribute('aria-label', nextMode);
+    themeButton?.setAttribute('title', nextMode);
+    if (themeButton) themeButton.innerHTML = `<span aria-hidden="true">${theme === 'night' ? '☀' : '☾'}</span>`;
   };
   setTheme(read('lin-studio-theme', 'day'));
   themeButton?.addEventListener('click', () => { const t = root.dataset.theme === 'night' ? 'day' : 'night'; setTheme(t); save('lin-studio-theme', t); });
