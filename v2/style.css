@@ -5,7 +5,7 @@
   --serif:"Bodoni 72","Baskerville","Times New Roman","Liberation Serif",serif;
   --sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
   --gutter:clamp(1.25rem,6.2vw,7.5rem);--bar:76px;--ease:cubic-bezier(.2,.72,.18,1);
-  scroll-padding-top:var(--bar);font-family:var(--sans);line-height:1.6;color:var(--ink);background:var(--paper);
+  overflow-anchor:none;scroll-padding-top:var(--bar);font-family:var(--sans);line-height:1.6;color:var(--ink);background:var(--paper);
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,h4,p,ol,dl,dd,figure{margin:0}
@@ -70,7 +70,7 @@ small,.date,.note{font-size:.875rem;color:var(--muted)}
 #about{position:relative;isolation:isolate;overflow:clip}
 #about:before{content:"";position:absolute;inset:0 0 7%;z-index:-1;
  background:radial-gradient(ellipse 42% 59% at 84% 54%,#e2e2f6c7,transparent),radial-gradient(ellipse 49% 65% at 64% 30%,#dbe8f6cf,transparent),linear-gradient(160deg,#fffdf960,transparent 64%)}
-.hero{display:grid;grid-template-columns:54% 46%;grid-template-rows:auto auto;align-content:center;padding-block:clamp(4rem,7.25vw,8rem);min-height:clamp(540px,67svh,760px)}
+.hero{display:grid;grid-template-columns:54% 46%;grid-template-rows:auto auto;align-content:center;padding-block:clamp(3.5rem,6vw,7.5rem);min-height:clamp(530px,65svh,730px)}
 .bio{align-self:end;z-index:2}
 .eyeline,.folio-no{display:flex;align-items:center;gap:16px;font-size:.89rem;letter-spacing:.13em;color:var(--iris);font-weight:500}
 .eyeline i,.folio-no i{display:block;width:38px;height:1px;background:currentColor}
@@ -84,7 +84,7 @@ h1 small b{font:normal 1.14em var(--serif);margin-right:.2em;color:#7e8aaa}
 :root[lang=en] .role-en{font-size:clamp(1rem,1.47vw,1.45rem);font-weight:550}
 .pitch{align-self:start;grid-column:1;z-index:2}
 .pitch p{margin:clamp(20px,2vw,34px) 0 clamp(28px,2.45vw,42px);max-width:30em;font-size:clamp(1rem,1.09vw,1.1rem)}
-.prints{position:relative;grid-column:2;grid-row:1 / 3;width:100%;align-self:center;aspect-ratio:1.36;transform:perspective(1300px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s ease-out;isolation:isolate}
+.prints{position:relative;grid-column:2;grid-row:1 / 3;width:96%;justify-self:start;align-self:center;aspect-ratio:1.36;transform:perspective(1300px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s ease-out;isolation:isolate}
 .print{position:absolute;display:block;top:50%;left:50%;transform:translate(-50%,-50%) rotate(var(--r));transition:transform .55s var(--ease);box-shadow:0 25px 36px -16px #24305a42,0 3px 10px #293c6417,inset 0 0 0 1px #ffffffad;background:#fffefa;overflow:hidden;border-radius:2px}
 .print img{width:100%;pointer-events:none}
 .city,.flowers{width:37.5%;aspect-ratio:.73;border:clamp(5px,.6vw,10px) solid #fffefa}
@@ -94,7 +94,7 @@ h1 small b{font:normal 1.14em var(--serif);margin-right:.2em;color:#7e8aaa}
 .city img{width:100%;height:310%;top:-22%;object-position:31% top}
 .portrait{--r:-3.5deg;width:min(44%,273px);padding:1.6% 1.6% 0;top:48%;left:51%;box-shadow:0 35px 54px -18px #2b335054,0 3px 11px #222b4426}
 .portrait svg{display:block;width:50%;height:auto;aspect-ratio:3.34;margin:4% auto;transform:rotate(-4deg)}
-.orbit{width:117%;height:72%;position:absolute;left:-7%;top:13%;border:1px solid #7182ae42;border-radius:50%;transform:rotate(-24deg);z-index:-1}
+.orbit{width:104%;height:72%;position:absolute;left:-11%;top:13%;border:1px solid #7182ae42;border-radius:50%;transform:rotate(-24deg);z-index:-1}
 .orbit svg{position:absolute;top:2%;left:25%;color:#8490b8;width:36px;height:36px}
 .orbit svg+svg{left:auto;top:auto;right:22%;bottom:5.7%;width:24px;height:24px}
 @media(hover:hover) and (pointer:fine){
@@ -135,7 +135,7 @@ h1 small b{font:normal 1.14em var(--serif);margin-right:.2em;color:#7e8aaa}
 .awards .inline{margin-top:15px}
 .edu{display:flex;justify-content:space-between;gap:20px;border-top:var(--fine);padding-top:28px;color:var(--muted);align-items:center;flex-wrap:wrap}
 footer{padding:clamp(48px,7vw,120px) 0 24px;background:linear-gradient(110deg,#e1e9f3,#eeedf6)}
-.sign{width:142px;display:inline-block;transform:rotate(-7deg)}
+.sign{width:142px;margin-right:8px;display:inline-block;transform:rotate(-7deg)}
 .sign svg{width:100%;height:auto;aspect-ratio:3}
 .contact-main{margin:40px 0 70px;flex-wrap:wrap}
 .contact-main>a{font:normal clamp(1.7rem,3.7vw,3.95rem)/1.2 var(--serif);letter-spacing:-.04em;overflow-wrap:anywhere}

@@ -21,10 +21,10 @@
   function save(k,v){try{localStorage.setItem('lin-studio-'+k,v)}catch{}}
   const media=matchMedia('(prefers-reduced-motion: reduce)');
   const small=matchMedia('(max-width: 800px)');
-  const limited=navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2;
+  const limited=!!(navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2);
   const lowMotion=()=>media.matches||limited||root.dataset.motion==='paused';
   const sheet=$('#sheet'), body=$('#sheet-body');
-  let project=0,tool=0,phase=0,phaseTimer,route='',lastTrigger=null,priorURL='',entered=false;
+  let project=0,tool=0,phase=0,phaseTimer,route='',lastTrigger=null,entered=false;
   const actions=(str)=>`<div class="actions">${str}</div>`;
   const spark='<svg class="spark" aria-hidden="true"><use href="#spark"/></svg>';
   const autograph='<svg aria-hidden="true"><use href="#autograph"/></svg>';
@@ -50,15 +50,26 @@
   function setLang(code){
     const items=sheet.open?$$('.sheet-main, #sheet-title, .chapter, .hr-row, .facts, .case-links',sheet):$$('main section,.role-row,.bench,.scene,.filmrail,.honor-grid,footer');
     const edge=sheet.open?sheet.getBoundingClientRect().top+76:$('.bar').offsetHeight+14;
-    const el=items.filter(n=>{let r=n.getBoundingClientRect();return r.height&&r.bottom>edge&&r.top<innerHeight}).sort((a,b)=>Math.abs(a.getBoundingClientRect().top-edge)-Math.abs(b.getBoundingClientRect().top-edge))[0];
+    const pinned=sheet.open?null:$('main section,footer').find(n=>Math.abs(n.getBoundingClientRect().top-$('.bar').offsetHeight)<96);
+    const el=pinned||items.filter(n=>{let r=n.getBoundingClientRect();return r.height&&r.bottom>edge&&r.top<innerHeight}).sort((a,b)=>Math.abs(a.getBoundingClientRect().top-edge)-Math.abs(b.getBoundingClientRect().top-edge))[0];
     const before=el?.getBoundingClientRect().top;
     root.lang=code==='en'?'en':'zh-CN';save('language',root.lang);
     try{
       const u=new URL(location.href);u.searchParams.set('lang',code);history.replaceState(history.state,'',u);
-      if(priorURL){const r=new URL(priorURL);r.searchParams.set('lang',code);priorURL=r.href}
     }catch{}
     locale();
-    if(el){const dy=el.getBoundingClientRect().top-before;if(sheet.open)sheet.scrollTop+=dy;else window.scrollBy(0,dy)}
+    if(el){
+      const inSheet=sheet.open;
+      function restore(){
+        if(!el.isConnected||inSheet!==sheet.open)return;
+        const dy=el.getBoundingClientRect().top-before;
+        if(Math.abs(dy)<.75)return;
+        if(inSheet) sheet.scrollTop+=dy;
+        else window.scrollTo({top:scrollY+dy,behavior:'instant'});
+      }
+      restore();
+      requestAnimationFrame(restore);
+    }
     track();
   }
   const mini=()=>`<button class="pill quiet compact" data-open="hr">${bi('HR 快速浏览','HR Quick View')}</button>`;
@@ -101,7 +112,7 @@
     const mobile=small.matches;
     jackets.forEach((el,i)=>{
       let d=delta(i)+offset,a=Math.abs(d);
-      const x=Math.sin(d*.316)* (mobile?232:242);
+      const x=Math.sin(d*.316)*(mobile?232:217);
       const y=(1-Math.cos(d*.316))*(mobile?176:195);
       const z=1-.175*Math.min(a,1)-.14*Math.max(a-1,0);
       el.style.transform=`translate3d(calc(-50% + ${x}%),calc(-50% + ${y}%),0) rotate(${d*(mobile?11:13)}deg) scale(${z})`;
@@ -161,6 +172,9 @@
   });
   function finish(e){
     if(!drag||e.pointerId!==drag.id)return;
+    // Moving capture from a touch target to its parent also fires a bubbling
+    // lostpointercapture on the old target. Keep tracking the active parent.
+    if(e.type==='lostpointercapture'&&(e.target!==arc||arc.hasPointerCapture(e.pointerId)))return;
     const d=drag;drag=null;
     if(!d.moving)return;
     arc.classList.remove('dragging');blockClick=true;
@@ -357,7 +371,7 @@
     const c=content(key);if(!c)return;
     stopDemo();setMenu(false);
     const from=el?.closest('.jacket')?.getBoundingClientRect();
-    if(!sheet.open){priorURL=location.href;lastTrigger=el||document.activeElement;entered=false}
+    if(!sheet.open){lastTrigger=el||document.activeElement;entered=false}
     if(write){
       try{
         const u=new URL(location.href);u.searchParams.set('view',key);
@@ -370,6 +384,7 @@
     halt();sheet.dataset.kind=c[0];$('.path').innerHTML=c[2];body.innerHTML=c[1];
     root.classList.add('locked');
     if(!sheet.open)sheet.showModal();
+    if(lowMotion())root.dataset.simple='1';else delete root.dataset.simple;
     sheet.scrollTop=0;$('.x',sheet).focus({preventScroll:true});
     if(c[0]!=='hr'){
       const art=$('.case-art',sheet);

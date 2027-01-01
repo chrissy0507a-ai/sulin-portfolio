@@ -55,6 +55,12 @@ const errors=[];
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForTimeout(550);
     await page.screenshot({path:path.join(dir,name+'.png'),animations:'disabled'});
+    // Contact-free review views only. Log compact JPEGs for CI viewers without ZIP support.
+    if(await page.locator('#contact').evaluate(n=>n.getBoundingClientRect().top>=innerHeight)){
+      const proof=await page.screenshot({animations:'disabled',type:'jpeg',quality:78});
+      const chunks=proof.toString('base64').match(/.{1,7000}/g);
+      for(const chunk of chunks)console.log('REVIEW_'+name+' '+chunk);
+    }
     const rects=await page.evaluate(()=>Object.fromEntries(['#name','.portrait','.pitch .actions','.metrics','#feature','.jacket[data-current]','#directory','.diagram','.explain'].map(k=>{
       const {x,y,width,height}=document.querySelector(k).getBoundingClientRect();
       return [k,[x,y,width,height].map(Math.round)];
@@ -160,7 +166,9 @@ const errors=[];
       assert((await p.locator('.status').innerText()).includes('待接入'));
     }
     const before=(await p.locator('#lab').boundingBox()).y;await p.locator('.bar [data-lang=en]').click();
-    assert(Math.abs((await p.locator('#lab').boundingBox()).y-before)<12);
+    await p.waitForTimeout(200);
+    const after=(await p.locator('#lab').boundingBox()).y;log('Lab locale y positions',before,after);
+    assert(Math.abs(after-before)<12);
     assert.equal(await p.locator('.diagram').getAttribute('data-step'),'2');assert((await p.locator('.status').innerText()).includes('Not connected'));
     await p.locator('#play-steps').click();await p.waitForTimeout(3200);assert.equal(await p.locator('.diagram').getAttribute('data-step'),'2');
   });
@@ -185,26 +193,33 @@ const errors=[];
       for(let n=1;n<=10;n++){await send('touchMove',[{x:x+dx*n/10,y:y+dy*n/10}]);await mobile.waitForTimeout(21)}
       await send('touchEnd',[]);await mobile.waitForTimeout(830);
     }
+    await mobile.evaluate(()=>{
+      window.eventsV2=[];
+      for(const t of ['pointerdown','pointerup','pointercancel','lostpointercapture'])document.addEventListener(t,e=>eventsV2.push(t+':'+e.target.className+':'+Math.round(e.clientX)),true);
+    });
     const box=await mobile.locator('#arc').boundingBox();
-    await swipe(240,box.y+155,-122,0);assert.equal(await mobile.locator('#feature h3').textContent(),'AI LAB');
+    log('Mobile wheel origin',JSON.stringify(box));
+    await swipe(240,box.y+155,-122,0);log('Swipe trace',await mobile.evaluate(()=>eventsV2.join(' ')));assert.equal(await mobile.locator('#feature h3').textContent(),'AI LAB');
     const y0=await mobile.evaluate(()=>scrollY);await swipe(185,box.y+210,0,-140);assert(await mobile.evaluate(()=>scrollY)>y0);
     await mobile.locator('.bar [data-lang=en]').tap();assert.equal(await mobile.locator('#feature h3').textContent(),'AI LAB');
   });
   await report('Bilingual overflow checks and reduced motion',async()=>{
     await p.emulateMedia({reducedMotion:'reduce'});
+    const failures=[];
     for(const width of [320,360,390,430,768,820,1024,1280,1440]){
       await p.setViewportSize({width,height:900});
       for(const l of ['zh','en']){
         await p.goto(origin+'v2/index.html?lang='+l);await ready(p);
         const bad=await p.evaluate(()=>{
-          const failures=[...document.querySelectorAll('.bar-in,.pitch,.hero,.metrics,.role-row,.job,.diagram,.steps,.bench,.section-top,.edu,.contact-main,.language,.who,.actions,.tail,#feature,.subhead,#directory button,#lab-menu button,.archive')].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>el.className||el.id);
+          const failures=[...document.querySelectorAll('.bar-in,.pitch,.hero,.metrics,.role-row,.job,.diagram,.steps,.bench,.section-top,.edu,.contact-main,.language,.who,.actions,.tail,#feature,.subhead,#directory button,#lab-menu button,.archive')].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>(el.closest('section,footer')?.id||'')+' / '+(el.className||el.id)+' +'+(el.scrollWidth-el.clientWidth));
           if(document.documentElement.scrollWidth>innerWidth)failures.unshift('html');
           if(document.getAnimations().length)failures.push('motion');
           return failures;
         });
-        if(bad.length)errors.push(width+' '+l+' '+bad);log('Width',width,l,bad.join(',')||'OK');
+        if(bad.length)failures.push(width+' '+l+' '+bad);log('Width',width,l,bad.join(',')||'OK');
       }
     }
+    assert.deepEqual(failures,[]);
   });
   await report('Direct file and portable HTML offline entry, signature and gallery',async()=>{
     for(const f of [path.join(root,'v2/index.html'),bundle]){

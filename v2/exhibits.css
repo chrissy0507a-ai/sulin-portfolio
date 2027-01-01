@@ -17,9 +17,9 @@
 #directory button[aria-pressed=true],#directory button:hover{font-weight:600;color:var(--ink)}
 #directory button[aria-pressed=true]:before{content:"";width:14px;height:1px;background:currentColor}
 .collection{position:relative;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
-#arc{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab;width:112%;margin-left:1%;height:clamp(410px,35vw,570px);isolation:isolate;outline-offset:-6px}
+#arc{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab;width:112%;margin-left:1%;height:clamp(430px,37.5vw,600px);isolation:isolate;outline-offset:-6px}
 .track{position:absolute;left:50%;width:145%;aspect-ratio:1.35;border-radius:50%;top:31%;transform:translate(-50%);border:1px solid #606e992e;pointer-events:none;mask-image:linear-gradient(black 15%,transparent 51%)}
-.jacket{display:block;position:absolute;top:43%;left:50%;width:36.5%;transform-origin:center;will-change:transform;cursor:pointer;touch-action:pan-y pinch-zoom;transition:transform .66s var(--ease),opacity .56s ease,visibility .4s;box-shadow:2px 19px 28px -15px #20293f44}
+.jacket{display:block;position:absolute;top:43%;left:50%;width:34%;transform-origin:center;will-change:transform;cursor:pointer;touch-action:pan-y pinch-zoom;transition:transform .66s var(--ease),opacity .56s ease,visibility .4s;box-shadow:2px 19px 28px -15px #20293f44}
 #arc.dragging .jacket{transition:none;cursor:grabbing}
 .jacket img{user-select:none;-webkit-user-drag:none}
 .jacket>*{pointer-events:none}
@@ -169,7 +169,7 @@ meter{margin-left:8px;width:76px;accent-color:var(--iris);vertical-align:middle}
 .archive{border-top:1px solid var(--line);margin-top:38px;padding-top:22px;justify-content:space-between}
 /* Keyboard-accessible native dialogs */
 .locked{overflow:hidden}
-#sheet{border:0;max-width:none;padding:0;background:var(--paper);color:var(--ink);width:min(100% - 38px,1060px);max-height:92svh;overscroll-behavior:contain;border-radius:8px;box-shadow:0 24px 72px #111b3830;overflow:auto;scroll-padding-top:70px}
+#sheet{overflow-anchor:none;border:0;max-width:none;padding:0;background:var(--paper);color:var(--ink);width:min(100% - 38px,1060px);max-height:92svh;overscroll-behavior:contain;border-radius:8px;box-shadow:0 24px 72px #111b3830;overflow:auto;scroll-padding-top:70px}
 #sheet::backdrop{background:#18243d68}
 .sheet-top{position:sticky;z-index:10;top:0;background:var(--paper);padding:10px 24px;gap:23px;border-bottom:var(--fine)}
 .path{font-size:.875rem;margin-right:auto;letter-spacing:.055em;color:var(--muted)}
@@ -209,6 +209,7 @@ meter{margin-left:8px;width:76px;accent-color:var(--iris);vertical-align:middle}
 .hr-row .inline{padding:2px 0;min-height:30px;font-size:.86rem;color:#465b8a}
 /* Smaller screens change reading order and interaction sizes */
 @media(max-width:1200px){
+ .desk:before,.desk:after{display:none}
  :root{--gutter:4.7vw}
  #nav{gap:19px}
  .bar-in{gap:18px}
@@ -278,8 +279,8 @@ meter{margin-left:8px;width:76px;accent-color:var(--iris);vertical-align:middle}
  .role-en,:root[lang=en] .role-en{font-size:clamp(1rem,3.55vw,1.24rem);line-height:1.42;max-width:94%;margin-inline:auto;text-wrap:balance}
  :root:not([lang=en]) .role-en{font-size:clamp(.82rem,3.35vw,1rem);max-width:100%;letter-spacing:-.03em}
  .role-zh{font-size:clamp(1rem,3.95vw,1.24rem);letter-spacing:.025em;line-height:1.6;margin-top:6px}
- .prints{grid-column:1;grid-row:2;width:min(91%,415px);margin:32px auto 18px;aspect-ratio:1.43}
- .orbit{width:111%;left:-5.5%}.orbit svg{width:22px;height:22px}.orbit svg+svg{width:16px;height:16px}
+ .prints{grid-column:1;grid-row:2;justify-self:center;width:min(91%,415px);margin:32px auto 18px;aspect-ratio:1.43}
+ .orbit{width:100%;left:-2.5%}.orbit svg{width:22px;height:22px}.orbit svg+svg{width:16px;height:16px}
  .portrait{width:41%;top:49%}
  .city,.flowers{width:35%}
  .pitch p{margin:18px auto 24px;max-width:29em;line-height:1.7;text-align:center;font-size:1rem}
@@ -429,7 +430,7 @@ meter{margin-left:8px;width:76px;accent-color:var(--iris);vertical-align:middle}
  .metrics small{font-size:.78rem}
  .time b{font-size:1.55rem}
  .sign{width:64px}
- .step em{display:none}
+ .steps em{display:none}
  .room-keys{grid-template-columns:1fr}
  .results .task b{display:none}
  .subhead{align-items:flex-start}
@@ -449,3 +450,13 @@ meter{margin-left:8px;width:76px;accent-color:var(--iris);vertical-align:middle}
  #sheet[open]{display:block;position:static;width:100%;max-height:none;box-shadow:none;overflow:visible}
  .hr-row,.chapter,.role-row{break-inside:avoid}
 }
+
+/* Keep the decorative orbit out of the hit area and the scrollable layout. */
+.hero .orbit{width:102%;left:-4%;height:61%;top:18%;transform:rotate(-24deg) scale(.96);pointer-events:none}
+#contact .section-top{padding-right:6px}
+@media(max-width:800px){
+ .hero .orbit{width:100%;left:0;transform:rotate(-24deg) scale(.95)}
+ .desk{width:min(86%,345px)}
+}
+#arc{touch-action:pan-y pinch-zoom}
+#arc *{touch-action:pan-y pinch-zoom}
