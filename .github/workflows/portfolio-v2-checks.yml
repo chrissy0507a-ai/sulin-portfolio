@@ -1,0 +1,28 @@
+name: Portfolio V2 browser checks
+on:
+  push:
+    branches: [preview-v2]
+    paths: ['v2/checks/**']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare browser and Chinese typography
+        run: |
+          npm install --prefix v2/checks --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+      - name: Exercise the local static preview and capture four views
+        run: node v2/checks/preview.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-v2-browser-review
+          path: v2/checks/results/
+          retention-days: 14
