@@ -1,0 +1,42 @@
+// Run with Node 20+ from a checkout with Chrome and playwright-core installed.
+const {chromium}=require('playwright-core');
+const {spawn}=require('node:child_process');
+const fs=require('node:fs'), path=require('node:path');
+const assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../..'), dir=path.join(__dirname,'results');
+fs.mkdirSync(dir,{recursive:true});
+const server=spawn(process.platform==='win32'?'python':'python3',['-m','http.server','8037','--bind','127.0.0.1'],{cwd:root,stdio:'ignore'});
+const origin='http://127.0.0.1:8037/';
+let browser;
+const log=(...data)=>{console.log(...data);fs.appendFileSync(path.join(dir,'review.txt'),data.join(' ')+'\n')};
+const errors=[];
+(async()=>{
+  browser=await chromium.launch({channel:'chrome',headless:true});
+  log('Chrome',browser.version());
+  const desktop={width:1440,height:960};
+  const make=async(viewport=desktop,touch=false)=>{
+    const page=await browser.newPage({viewport,isMobile:touch,hasTouch:touch,locale:'zh-CN'});
+    page.setDefaultTimeout(5500);
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(origin))errors.push(r.status()+' '+r.url().split('?')[0])});
+    await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+    return page;
+  };
+  const p=await make();
+  await p.goto(origin+'index.html?lang=zh');
+  assert.equal(await p.locator('.scene-point').count(),5);
+  await p.locator('.studio-tour').click();
+  assert(await p.locator('#project-drawer').isVisible());
+  await p.keyboard.press('Escape');
+  await p.locator('[data-lang="en"]').click();
+  assert.equal(await p.locator('html').getAttribute('lang'),'en');
+  log('PASS original studio, five hotspots, language switch and Esc');
+  await p.goto(origin+'archive.html?tab=videos&lang=zh');
+  log('Archive, local videos',await p.locator('.video-cover[data-video]').count());
+  assert.equal(await p.locator('.video-cover[data-video]').count(),27);
+  await p.goto(origin+'archive.html?tab=copy&lang=en');
+  assert.equal(await p.locator('.copy-item').count(),238);
+  log('PASS original archive with 238 texts');
+  assert.deepEqual(errors,[]);
+  log('PASS no JavaScript errors or broken local responses detected');
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();server.kill()});
