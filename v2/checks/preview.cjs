@@ -99,6 +99,8 @@ const errors=[];
     const siteDir=path.join(root,'assets/videos');
     for(const name of fs.readdirSync(siteDir).filter(x=>x.endsWith('mp4'))){
       const buf=fs.readFileSync(path.join(siteDir,name));assert.equal(buf.subarray(4,8).toString(),'ftyp');
+      const entry=fs.readFileSync(path.join(root,'portfolio-files.tsv'),'utf8').split('\n').find(line=>line.endsWith('assets/videos/'+name));
+      if(entry){const [hash,size]=entry.split('\t');assert.equal(buf.length,Number(size));assert.equal(require('node:crypto').createHash('sha256').update(buf).digest('hex'),hash)}
     }
     const m=await make();await m.goto(origin+'archive.html?tab=videos');
     const failures=await m.evaluate(async()=>{
@@ -228,6 +230,48 @@ const errors=[];
       await m.locator('.portrait img').evaluate(img=>img.decode());await m.locator('.portrait').click();await close(m);
       await m.locator('[data-select="2"]').click();assert.equal(await m.locator('#feature h3').textContent(),'JUDYDOLL');
       await m.close();
+    }
+  });
+  await report('Seven anchor destinations, project language stability and both mobile CV files',async()=>{
+    await clean(mobile);
+    for(const k of ['about','experience','work','lab','studio','highlights','contact']){
+      await mobile.locator('.menu').tap();
+      await mobile.locator('nav a[href="#'+k+'"]').tap();
+      await mobile.waitForTimeout(960);
+      const box=await mobile.locator('#'+k).boundingBox();
+      assert(box.y<830&&box.y+box.height>62,'Destination '+k);
+    }
+    await target(mobile,'work');
+    await mobile.locator('[data-select="5"]').tap();
+    await mobile.locator('.bar [data-lang=en]').tap();
+    assert.equal(await mobile.locator('#feature h3').textContent(),'Melbourne');
+    await mobile.locator('#feature [data-open]').tap();
+    await mobile.locator('#sheet [data-lang=zh]').tap();
+    assert((await mobile.locator('#sheet-title').innerText()).includes('墨尔本'));
+    await mobile.locator('[data-close]').first().tap();
+    await mobile.waitForSelector('#sheet',{state:'hidden'});
+    await mobile.locator('.pitch .cv').tap();
+    for(const code of ['ZH','EN']){
+      const download=mobile.waitForEvent('download');
+      await mobile.locator('#sheet [download$="'+code+'.pdf"]').tap();
+      const item=await download;
+      assert.equal(await item.failure(),null);
+      assert.equal(item.suggestedFilename(),'Lin-Su-CV-'+code+'.pdf');
+    }
+    await close(mobile);
+  });
+  await report('Case study links and original static HTML fragments',async()=>{
+    await clean(p);
+    for(const key of ['shein','tools','judydoll','jinhan','film','melbourne','voice','hr','room-home','room-editorial','room-judydoll','room-motion','room-jinhan']){
+      await p.goto(home+'&view='+key);
+      await p.waitForSelector('dialog[open]');
+      const sources=await p.locator('a[data-original]').evaluateAll(ls=>ls.map(a=>a.href));
+      for(const ref of new Set(sources)){
+        const url=new URL(ref);assert.equal(url.origin,origin.slice(0,-1));
+        const content=fs.readFileSync(path.join(root,url.pathname),'utf8');
+        if(url.hash)assert(content.includes('id="'+url.hash.slice(1)+'"'),url.pathname+url.hash);
+        assert.equal(url.searchParams.get('lang'),'zh');
+      }
     }
   });
   log('Errors',JSON.stringify(errors));

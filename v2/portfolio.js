@@ -24,7 +24,7 @@
   const limited=!!(navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2);
   const lowMotion=()=>media.matches||limited||root.dataset.motion==='paused';
   const sheet=$('#sheet'), body=$('#sheet-body');
-  let project=0,tool=0,phase=0,phaseTimer,route='',lastTrigger=null,entered=false;
+  let project=0,tool=0,phase=0,phaseTimer,lastTrigger=null,entered=false;
   const actions=(str)=>`<div class="actions">${str}</div>`;
   const spark='<svg class="spark" aria-hidden="true"><use href="#spark"/></svg>';
   const autograph='<svg aria-hidden="true"><use href="#autograph"/></svg>';
@@ -48,9 +48,10 @@
     $$('a[data-original]').forEach(n=>n.setAttribute('href',n.getAttribute('href').replace(/lang=(zh|en)/,'lang='+lang())));
   }
   function setLang(code){
+    if(code===lang())return;
     const items=sheet.open?$$('.sheet-main, #sheet-title, .chapter, .hr-row, .facts, .case-links',sheet):$$('main section,.role-row,.bench,.scene,.filmrail,.honor-grid,footer');
     const edge=sheet.open?sheet.getBoundingClientRect().top+76:$('.bar').offsetHeight+14;
-    const pinned=sheet.open?null:$('main section,footer').find(n=>Math.abs(n.getBoundingClientRect().top-$('.bar').offsetHeight)<96);
+    const pinned=sheet.open?null:$$('main section,footer').find(n=>Math.abs(n.getBoundingClientRect().top-$('.bar').offsetHeight)<96);
     const el=pinned||items.filter(n=>{let r=n.getBoundingClientRect();return r.height&&r.bottom>edge&&r.top<innerHeight}).sort((a,b)=>Math.abs(a.getBoundingClientRect().top-edge)-Math.abs(b.getBoundingClientRect().top-edge))[0];
     const before=el?.getBoundingClientRect().top;
     root.lang=code==='en'?'en':'zh-CN';save('language',root.lang);
@@ -234,7 +235,7 @@
   }
   function stopDemo(){clearInterval(phaseTimer);phaseTimer=null;playLabel()}
   $('#lab-menu').innerHTML=lab.map((t,i)=>`<button data-tool="${i}" aria-controls="tool"><span class="num">${two(i+1)}</span><span><b>${t.en}</b><small class="cn">${t.zh}</small></span>${spark}</button>`).join('')+
-    `<p>${bi('60 至 30 分钟为一项常规工作的实测估时。各工具没有单独计时。','The 60 to 30 minute comparison covers one routine task. Individual tools were not timed.')}</p>`;
+    `<p>${bi('节省约 50% 的时间是同一项工作的前后对比，四个工具未分别计时。','The 60 to 30 minute comparison covers one routine task. Individual tools were not timed.')}</p>`;
   renderLab(0);
   function reel(ids){
     return `<div class="filmrail">${ids.map(id=>{
@@ -380,11 +381,9 @@
         }else history.replaceState(history.state,'',u);
       }catch{}
     }
-    route=key;
     halt();sheet.dataset.kind=c[0];$('.path').innerHTML=c[2];body.innerHTML=c[1];
     root.classList.add('locked');
     if(!sheet.open)sheet.showModal();
-    if(lowMotion())root.dataset.simple='1';else delete root.dataset.simple;
     sheet.scrollTop=0;$('.x',sheet).focus({preventScroll:true});
     if(c[0]!=='hr'){
       const art=$('.case-art',sheet);
@@ -400,7 +399,7 @@
     if(!sheet.open)return;
     halt();sheet.close();body.innerHTML='';root.classList.remove('locked');
     if(lastTrigger?.isConnected)lastTrigger.focus({preventScroll:true});
-    route='';entered=false;
+    entered=false;
   }
   function close(){
     if(entered&&history.state?.v2panel){history.back();return}
@@ -452,7 +451,7 @@
   function track(){
     ticking=false;
     const point=$('.bar').offsetHeight+innerHeight*.25;
-    let n=links.findLastIndex(a=>$(a.hash).getBoundingClientRect().top<=point);
+    let n=0;links.forEach((a,i)=>{if($(a.hash).getBoundingClientRect().top<=point)n=i});
     const end=root.scrollHeight-innerHeight;
     if(scrollY>end-4)n=links.length-1;
     links.forEach((a,i)=>{if(n===i)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});

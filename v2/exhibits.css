@@ -460,3 +460,23 @@ meter{margin-left:8px;width:76px;accent-color:var(--iris);vertical-align:middle}
 }
 #arc{touch-action:pan-y pinch-zoom}
 #arc *{touch-action:pan-y pinch-zoom}
+
+@media (min-width:374px) and (max-width:800px){
+ .pitch p br{display:block}
+}
+@media(max-width:373px){
+ .pitch p{text-wrap:balance}
+}
+@media(min-width:801px){
+ .jacket{left:51.7%}
+ .turn{margin-left:17%}
+}
+@media(min-width:801px) and (max-width:1040px){
+ .project-info{gap:24px}
+ .collection{align-self:start;position:sticky;top:calc(var(--bar) + 36px)}
+ #directory{grid-template-columns:1fr 1fr}
+ #directory button{align-items:baseline}
+}
+@media(hover:hover){
+ .bar-actions .language button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+}
