@@ -2,6 +2,44 @@
 
 这是独立的预览目录。仓库根目录仍是原版作品集。无构建步骤，无外部字体、分析脚本或服务端依赖。
 
+## 先看效果
+
+[下载轻量预览包](https://github.com/chrissy0507a-ai/sulin-portfolio/raw/refs/heads/preview-v2/v2/review/Lin-Su-V2.zip) · [完整预览分支](https://github.com/chrissy0507a-ai/sulin-portfolio/archive/refs/heads/preview-v2.zip)
+
+轻量包解压后直接打开 Lin-Su-V2.html。首页图片、案例文案、四个分步示意和中英文简历已内嵌。其余图片、视频和原版归档从原站读取，需保持联网。预览分支没有上线至正式站。
+
+| 原版 | V2 预览 |
+| --- | --- |
+| 微缩工作室是首页主视觉 | 姓名、照片、方向、案例、HR 速览和简历优先，工作室成为独立章节 |
+| 按作品模块浏览 | 七个案例支持弧形轮盘、目录选择、封面直达和列表模式 |
+| 项目与作品速览 | 增加按简历倒序的四段经历、SHEIN 案例、四项 AI 工具、三场主持 |
+| 中文 PDF 下载 | 分开提供中英文 PDF，保留原文件 |
+| 昼夜、探索计数、五个物件 | 延续这些交互，增加签名和地球仪彩蛋，可随时绕过探索 |
+
+## 浏览器截图
+
+[桌面首页](review/01-Desktop.jpg) · [项目轮盘](review/02-Projects.jpg) · [AI 实验室](review/03-AI-Lab.jpg) · [手机首页](review/04-Mobile.jpg)
+
+![桌面首页](review/01-Desktop.jpg)
+![弧形项目轮盘](review/02-Projects.jpg)
+![AI 实验室](review/03-AI-Lab.jpg)
+<img src="review/04-Mobile.jpg" alt="手机首页" width="390">
+
+## 验收记录 · 2027-01-01
+
+[通过的浏览器检查](https://github.com/chrissy0507a-ai/sulin-portfolio/actions/runs/53086809096) 测试了 [2eeeffa 版本](https://github.com/chrissy0507a-ai/sulin-portfolio/tree/2eeeffa154d9e2b7bdf6a71ec959479bdbd68847/v2)。[含四张 PNG、单文件版与测量记录的测试包](https://github.com/chrissy0507a-ai/sulin-portfolio/actions/runs/53086809096/artifacts/18380712337) 需要登录 GitHub，有效至 2027-01-15。上面的 JPG、轻量包与源码随分支保留。
+
+| 项目 | 结果 |
+| --- | --- |
+| 桌面 Chrome 159，1440 × 960 | 七个项目、列表切换、封面点击、拖动、方向键、原生滚动、弹窗、焦点返回及浏览器后退通过 |
+| 模拟触屏，390 × 844 | 七个导航入口、横滑、垂直滚动、项目保持、案例双语和两份 PDF 下载通过 |
+| 中英文宽度检查 | 320、360、390、430、768、820、1024、1280、1440 像素全部通过，检查页面和主要容器横向溢出及减少动效 |
+| AI 实验室 | 四组步骤、待接入状态、播放切换通过。中文转英文板块顶部偏移约 0.31 像素，切回中文复位 |
+| 工作室与档案 | 五个物件、昼夜、暂停、签名、地球仪、播放与关闭通过。核验 238 条文案记录，27 条站内视频的时长元数据与原目录匹配 |
+| 交付包 | 解压轻量包成功。离线打开、首屏照片和项目目录通过。中英文 PDF 分别为 737,226 和 9,210 字节，内嵌内容与对应源文件一致 |
+| 首屏性能 | 自动测试环境的本地静态服务器上，首次内容绘制 148 ms，DOMContentLoaded 91 ms，load 143 ms。初始 10 个请求合计 561,513 字节，未请求视频 |
+| 范围 | 本轮未出现 JavaScript 异常或本地资源 HTTP 错误。未做实体手机、Safari、跨地区公网测速、外部社交平台逐帖可用性测试或内部工具实机演示 |
+
 ## 打开预览
 
 - 下载整条预览分支并解压。直接打开 `v2/index.html`，保留父级文件夹。视频、原作品页面及 PDF 从相对路径加载。
