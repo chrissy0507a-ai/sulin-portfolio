@@ -55,12 +55,6 @@ const errors=[];
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForTimeout(550);
     await page.screenshot({path:path.join(dir,name+'.png'),animations:'disabled'});
-    // Contact-free review views only. Log compact JPEGs for CI viewers without ZIP support.
-    if(await page.locator('#contact').evaluate(n=>n.getBoundingClientRect().top>=innerHeight)){
-      const proof=await page.screenshot({animations:'disabled',type:'jpeg',quality:78});
-      const chunks=proof.toString('base64').match(/.{1,7000}/g);
-      for(const chunk of chunks)console.log('REVIEW_'+name+' '+chunk);
-    }
     const rects=await page.evaluate(()=>Object.fromEntries(['#name','.portrait','.pitch .actions','.metrics','#feature','.jacket[data-current]','#directory','.diagram','.explain'].map(k=>{
       const {x,y,width,height}=document.querySelector(k).getBoundingClientRect();
       return [k,[x,y,width,height].map(Math.round)];
@@ -167,11 +161,24 @@ const errors=[];
       }
       assert((await p.locator('.status').innerText()).includes('待接入'));
     }
-    const before=(await p.locator('#lab').boundingBox()).y;await p.locator('.bar [data-lang=en]').click();
+    const before=(await p.locator('#lab').boundingBox()).y;
+    await p.evaluate(()=>{
+      window.shifts=[];
+      const marker=id=>window.shifts.push([id,scrollY,Math.round(document.querySelector('#lab').getBoundingClientRect().top),document.documentElement.lang]);
+      marker('before');
+      ['pointerdown','focusin','click','scroll'].forEach(t=>document.addEventListener(t,()=>marker(t),true));
+      window.addEventListener('click',()=>{marker('after-click');requestAnimationFrame(()=>marker('frame'))});
+    });
+    const en=await p.locator('.bar [data-lang=en]').boundingBox();
+    await p.mouse.click(en.x+en.width/2,en.y+en.height/2);
     await p.waitForTimeout(200);
-    const after=(await p.locator('#lab').boundingBox()).y;log('Lab locale y positions',before,after);
+    const after=(await p.locator('#lab').boundingBox()).y;log('Lab locale y positions',before,after,JSON.stringify(await p.evaluate(()=>window.shifts)));
     assert(Math.abs(after-before)<12);
     assert.equal(await p.locator('.diagram').getAttribute('data-step'),'2');assert((await p.locator('.status').innerText()).includes('Not connected'));
+    await p.locator('.bar [data-lang=zh]').click();await p.waitForTimeout(200);
+    const restored=(await p.locator('#lab').boundingBox()).y;
+    log('Lab locale restored',restored,JSON.stringify(await p.evaluate(()=>window.shifts)));
+    assert(Math.abs(restored-before)<12);
     await p.locator('#play-steps').click();await p.waitForTimeout(3200);assert.equal(await p.locator('.diagram').getAttribute('data-step'),'2');
   });
   await report('Five objects, day/night, pause, two easter eggs and play/exit',async()=>{
@@ -273,6 +280,24 @@ const errors=[];
         assert.equal(url.searchParams.get('lang'),'zh');
       }
     }
+  });
+  await report('Download ZIP, local HTML entry and embedded CV integrity',async()=>{
+    const lite=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'lin-su-preview-'));
+    fs.mkdirSync(lite,{recursive:true});
+    require('node:child_process').execFileSync(process.platform==='win32'?'python':'python3',['-m','zipfile','-e',path.join(root,'v2/review/Lin-Su-V2.zip'),lite]);
+    const localPage=path.join(lite,'Lin-Su-V2.html');
+    const m=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,offline:true});
+    m.setDefaultTimeout(5000);
+    await m.goto(pathToFileURL(localPage).href);await ready(m);
+    await m.locator('.prints img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+    assert.equal(await m.locator('#catalog button').count(),7);
+    const pdf=await m.locator('#contact [download]').evaluateAll(links=>links.map(a=>a.getAttribute('href').split(',')[1]));
+    assert.equal(pdf.length,2);
+    for(const [index,src] of ['assets/documents/su-lin-resume-zh.pdf','v2/Lin-Su-CV-EN.pdf'].entries()){
+      assert(Buffer.from(pdf[index],'base64').equals(fs.readFileSync(path.join(root,src))));
+    }
+    await m.close();
+    fs.rmSync(lite,{recursive:true,force:true});
   });
   log('Errors',JSON.stringify(errors));
   assert.deepEqual(errors,[]);
